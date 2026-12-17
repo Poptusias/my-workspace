@@ -78,6 +78,13 @@ Jika ingin mencadangkan data atau membukanya di perangkat lain, gunakan **GitHub
 - Dilengkapi banner *Add to Home Screen (A2HS)* saat pertama kali dibuka dan kit file PWA lengkap (`manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`).
 
 </details>
+<details open>
+<summary><b>🏷️ v2.0— Minor Update (<code>index.html</code>)</b></summary>
+
+- Perbaikan Tampilan Toggle yang kurang responsive
+- Perganrian warna laman kerika mode full article tetap solid
+
+</details>
 
 <details>
 <summary><b>🏷️ v1.0.0 — Legacy Archive (<code>ver1.html</code>)</b></summary>
