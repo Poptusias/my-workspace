@@ -1,7 +1,7 @@
 {
   "name": "My Workspace",
   "short_name": "Workspace",
-  "display": "standalone",
+  "display": "fullscreen",
   "start_url": "./",
   "scope": "./",
   "background_color": "#121212",
