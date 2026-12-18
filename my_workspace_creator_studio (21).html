@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Workspace — Creator Studio</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+            serif: ['"Merriweather"', 'Georgia', 'serif']
+          },
+          colors: {
+            amberBrand: '#FFB62E',
+            creamBg: '#FBF9F4',
+            obsidianBg: '#18181B'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-light: #FBF9F4;
+      --bg-dark: #18181B;
+      --editor-light: #FFFFFF;
+      --editor-dark: #121212;
+      --card-shadow: 0 12px 32px -6px rgba(24, 24, 27, 0.08), 0 4px 10px -2px rgba(24, 24, 27, 0.04);
+      --card-shadow-hover: 0 20px 42px -10px rgba(24, 24, 27, 0.14), 0 8px 16px -4px rgba(24, 24, 27, 0.06);
+    }
+
+    html.dark {
+      --card-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.42), 0 4px 10px -2px rgba(0, 0, 0, 0.28);
+      --card-shadow-hover: 0 20px 42px -10px rgba(0, 0, 0, 0.56), 0 8px 16px -4px rgba(0, 0, 0, 0.36);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    /* Strict view & overlay isolation */
+    .overlay-hidden {
+      display: none !important;
+    }
+
+    /* Pure solid editor backgrounds */
+    .editor-surface {
+      background-color: var(--editor-light);
+      color: #18181B;
+    }
+    html.dark .editor-surface {
+      background-color: var(--editor-dark);
+      color: #FAFAFA;
+    }
+
+    /* Hide scrollbars nicely */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Hold & Drag Feedback + Layered Drop Shadow */
+    .studio-card {
+      box-shadow: var(--card-shadow);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+    }
+    .studio-card:hover {
+      box-shadow: var(--card-shadow-hover);
+    }
+    .holdable-card {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .holdable-card.is-pressing { transform: scale(0.96); }
+    .holdable-card.is-dragging { opacity: 0.45; transform: scale(0.98); }
+    .holdable-card.drag-over { outline: 2px dashed #FFB62E; outline-offset: 2px; }
+
+    /* Quick Action Card Palette Trigger (hidden until long press) */
+    .create-palette-trigger {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.85);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .create-card-wrap.show-palette .create-palette-trigger {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Editor Toolbar Buttons (40x40 touch targets, 20x20 icons) */
+    .editor-toolbar-btn {
+      min-width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .editor-toolbar-btn:active { transform: scale(0.93); }
+    .editor-toolbar-btn svg { width: 20px; height: 20px; }
+
+    /* Rich Editor Typography */
+    .rich-editor {
+      min-height: 50vh;
+      outline: none;
+      line-height: 1.75;
+    }
+    .rich-editor:empty:before {
+      content: attr(data-placeholder);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .rich-editor h1 { font-size: 1.65rem; font-weight: 800; margin: 0.8rem 0 0.4rem; line-height: 1.25; }
+    .rich-editor h2 { font-size: 1.35rem; font-weight: 800; margin: 0.7rem 0 0.35rem; line-height: 1.3; }
+    .rich-editor h3 { font-size: 1.15rem; font-weight: 700; margin: 0.6rem 0 0.3rem; }
+    .rich-editor h4 { font-size: 1rem; font-weight: 700; margin: 0.5rem 0 0.25rem; }
+    .rich-editor blockquote {
+      border-left: 4px solid #FFB62E;
+      padding: 0.5rem 0.9rem;
+      margin: 0.75rem 0;
+      background: rgba(255, 182, 46, 0.08);
+      border-radius: 0 12px 12px 0;
+      font-style: italic;
+    }
+    .rich-editor ul { list-style: disc; padding-left: 1.4rem; margin: 0.5rem 0; }
+    .rich-editor ol { list-style: decimal; padding-left: 1.4rem; margin: 0.5rem 0; }
+    .rich-editor a { color: #D97706; text-decoration: underline; }
+    .rich-editor img { max-width: 100%; border-radius: 14px; margin: 0.75rem 0; }
+
+    /* Frosted Glass Bottom Nav Auto-Hide */
+    .bottom-nav-shell {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.3s ease;
+    }
+    .bottom-nav-shell.nav-hidden {
+      transform: translate(-50%, 140%);
+      opacity: 0;
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
+    /* Speech Bubble Tail */
+    .bubble-card { position: relative; }
+    .bubble-card::before {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 18px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-right: 8px solid var(--bubble-bg, #FFF6EE);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[#FBF9F4] dark:bg-[#18181B] text-[#18181B] dark:text-[#FAFAFA] antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[150] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="max-w-xl mx-auto min-h-screen flex flex-col relative pb-32">
+
+    <!-- STICKY HEADER -->
+    <header id="app-header" class="sticky top-0 z-40 px-4 py-3 bg-[#FBF9F4]/90 dark:bg-[#18181B]/90 backdrop-blur-md border-b border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between gap-2 w-full overflow-hidden">
+      <!-- Brand -->
+      <button type="button" onclick="window.__MW.switchTab('home')" class="flex items-center gap-2 min-w-0 flex-1 focus:outline-none text-left">
+        <div class="w-9 h-9 rounded-2xl bg-zinc-900 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 flex items-center justify-center shadow-sm shrink-0">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+            <rect x="4" y="4" width="12" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+            <line x1="7" y1="8.5" x2="12" y2="8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <line x1="7" y1="12" x2="10.5" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M13.5 16.5L19.5 10.5L21 12L15 18L13 18.5L13.5 16.5Z" fill="currentColor" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-[16px] sm:text-[17px] tracking-tight leading-none text-[#18181B] dark:text-white truncate">My Workspace</span>
+      </button>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 shrink-0 max-w-full">
+        <!-- Collapsible 4-button glass pill -->
+        <div id="header-tools-tray" class="flex items-center gap-0.5 overflow-hidden transition-all duration-200 max-w-0 opacity-0 pointer-events-none rounded-full bg-white/85 dark:bg-zinc-800/85 border border-black/[0.06] dark:border-white/[0.08] p-0.5 shadow-sm shrink-0">
+          <button type="button" onclick="window.__MW.toggleSearchBar()" title="Cari" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-center transition shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+          <button type="button" onclick="window.__MW.toggleViewMode()" title="Grid/List" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-center transition shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </button>
+          <button type="button" onclick="window.__MW.toggleTheme()" title="Mode Malam" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-center transition shrink-0">
+            <svg id="icon-theme" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          </button>
+          <button type="button" onclick="window.__MW.openBackupModal()" title="Backup & PWA" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-center transition shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          </button>
+        </div>
+
+        <!-- Expand/Collapse Trigger (... -> Red X) -->
+        <button id="btn-header-menu" type="button" onclick="window.__MW.toggleHeaderTools()" title="Menu Alat" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] flex items-center justify-center transition shrink-0">
+          <svg id="icon-header-menu" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/><circle cx="5" cy="12" r="1.5" fill="currentColor"/></svg>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button type="button" onclick="window.__MW.toggleFullscreen()" title="Layar Penuh" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] flex items-center justify-center transition shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Search Bar -->
+    <div id="global-search-wrap" class="hidden px-4 py-2.5 bg-[#FBF9F4] dark:bg-[#18181B] border-b border-black/[0.05] dark:border-white/[0.06] sticky top-[61px] z-30">
+      <div class="relative flex items-center">
+        <svg class="w-4 h-4 text-zinc-400 absolute left-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="global-search-input" type="text" oninput="window.__MW.handleSearch(this.value)" placeholder="Cari catatan, esai, tag..." class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white dark:bg-zinc-800 border border-black/[0.08] dark:border-white/[0.1] text-sm focus:outline-none focus:ring-2 focus:ring-amberBrand" />
+        <button type="button" onclick="window.__MW.clearSearch()" class="absolute right-3 text-zinc-400 hover:text-zinc-600 dark:hover:text-white text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-4 pt-4 space-y-5">
+
+      <!-- ==================== TAB 1: HOME (#view-home) ==================== -->
+      <section id="view-home" class="space-y-5">
+        <!-- Greeting -->
+        <div>
+          <p id="greeting-date" class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Kamis, 17 Desember 2026</p>
+          <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-tight">
+            Welcome, <span class="relative inline-block">Khatami<span class="absolute left-0 right-0 -bottom-0.5 h-2.5 bg-amberBrand/60 -z-10 rounded-sm"></span></span>
+          </h1>
+        </div>
+
+        <!-- 7-Day Weekly Calendar Strip + Flush Full-Width Preview Pill -->
+        <div class="space-y-2.5">
+          <div id="home-week-strip" class="grid grid-cols-7 gap-1.5"></div>
+          <div id="home-date-status" class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm flex items-center justify-between gap-3 text-xs font-medium"></div>
+        </div>
+
+        <!-- Compact Statistik Card -->
+        <div class="rounded-3xl bg-white dark:bg-[#222226] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-zinc-500"></span>Bulan Lalu</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amberBrand"></span>Bulan Ini</span>
+            </div>
+            <button type="button" onclick="window.__MW.openStatsModal()" title="Edit Statistik" class="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] hover:bg-amberBrand/20 flex items-center justify-center transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+          </div>
+          <div id="stats-chart-wrap" class="w-full"></div>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="rounded-2xl bg-[#FBF9F4] dark:bg-zinc-800/70 p-2.5 text-center border-2 border-amberBrand/80">
+              <p id="stat-posts-month" class="text-lg font-extrabold leading-none">12</p>
+              <p class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 mt-1">Post Bulan Ini</p>
+            </div>
+            <div class="rounded-2xl bg-[#FBF9F4] dark:bg-zinc-800/70 p-2.5 text-center border border-black/[0.04] dark:border-white/[0.06]">
+              <p id="stat-target-post" class="text-lg font-extrabold leading-none">20</p>
+              <p class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 mt-1">Target Post</p>
+            </div>
+            <div class="rounded-2xl bg-[#FBF9F4] dark:bg-zinc-800/70 p-2.5 text-center border border-black/[0.04] dark:border-white/[0.06]">
+              <p id="stat-total-followers" class="text-lg font-extrabold leading-none">14.2K</p>
+              <p class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 mt-1">Total Followers</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Quick Action Cards (Violet & Rose Gradients) -->
+        <div class="grid grid-cols-2 gap-3">
+          <div id="card-create-note" class="create-card-wrap relative rounded-3xl p-4 shadow-md cursor-pointer overflow-hidden min-h-[124px] flex flex-col justify-between transition transform active:scale-[0.98]" style="background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%); color: #FFFFFF;">
+            <div id="bg-create-note" class="absolute inset-0 bg-cover bg-center opacity-25 pointer-events-none"></div>
+            <svg class="absolute -right-2 -bottom-2 w-20 h-20 text-white opacity-15 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/>
+            </svg>
+            <div class="relative z-10 flex items-start justify-between">
+              <div class="w-10 h-10 rounded-2xl bg-white/25 text-white flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); window.__MW.openCreateCardCustomize('note')" title="Ubah Warna/Gambar" class="create-palette-trigger w-8 h-8 rounded-full bg-white/90 text-[#18181B] shadow flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 011.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              </button>
+            </div>
+            <div class="relative z-10 mt-3">
+              <h3 class="font-extrabold text-[15px] leading-snug text-white">Create New Note</h3>
+            </div>
+          </div>
+
+          <div id="card-create-task" class="create-card-wrap relative rounded-3xl p-4 shadow-md cursor-pointer overflow-hidden min-h-[124px] flex flex-col justify-between transition transform active:scale-[0.98]" style="background: linear-gradient(135deg, #F43F5E 0%, #FB7185 100%); color: #FFFFFF;">
+            <div id="bg-create-task" class="absolute inset-0 bg-cover bg-center opacity-25 pointer-events-none"></div>
+            <svg class="absolute -right-2 -bottom-2 w-20 h-20 text-white opacity-15 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+            </svg>
+            <div class="relative z-10 flex items-start justify-between">
+              <div class="w-10 h-10 rounded-2xl bg-white/25 text-white flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); window.__MW.openCreateCardCustomize('task')" title="Ubah Warna/Gambar" class="create-palette-trigger w-8 h-8 rounded-full bg-white/90 text-[#18181B] shadow flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 011.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              </button>
+            </div>
+            <div class="relative z-10 mt-3">
+              <h3 class="font-extrabold text-[15px] leading-snug text-white">Create New Task</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- To-Do Produksi Card -->
+        <div class="rounded-3xl bg-white dark:bg-[#222226] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              </div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-extrabold leading-tight">To-Do Produksi</h2>
+                <span id="todo-progress-pill" class="px-2 py-0.5 rounded-full bg-[#18181B] dark:bg-amberBrand text-white dark:text-[#18181B] text-[10px] font-extrabold">1/3</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="window.__MW.clearCompletedTodos()" title="Hapus tugas selesai" class="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-500 dark:text-rose-300 flex items-center justify-center hover:opacity-80 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg>
+              </button>
+              <button id="btn-todo-toggle" type="button" onclick="window.__MW.toggleTodoBody()" title="Tutup/Buka" class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition">
+                <svg id="icon-todo-chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="todo-body" class="mt-3 space-y-2">
+            <div id="todo-list" class="space-y-1.5"></div>
+            <form onsubmit="window.__MW.handleAddTodo(event)" class="flex items-center gap-2 pt-1.5">
+              <input id="todo-input" type="text" placeholder="Tambah tugas produksi..." class="flex-1 px-3.5 py-2 rounded-2xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.06] dark:border-white/[0.08] text-xs focus:outline-none focus:ring-2 focus:ring-amberBrand" />
+              <button type="submit" class="px-3.5 py-2 rounded-2xl bg-[#18181B] dark:bg-amberBrand text-white dark:text-[#18181B] text-xs font-bold shrink-0">Tambah</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 3 Proportional Pastel Format Cards -->
+        <div id="format-cards-row" class="grid grid-cols-3 gap-2.5"></div>
+
+        <!-- Collapsible Tag Filter -->
+        <div class="rounded-2xl bg-white/80 dark:bg-[#222226] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-2.5">
+          <button type="button" onclick="window.__MW.toggleTagFilter()" class="w-full flex items-center justify-between text-xs font-bold text-zinc-600 dark:text-zinc-300">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
+              Filter Tag
+            </span>
+            <span id="tag-filter-chevron" class="text-[11px] text-zinc-400">Buka</span>
+          </button>
+          <div id="tag-filter-chips" class="hidden flex-wrap gap-1.5 mt-2.5 pt-2 border-t border-black/[0.05] dark:border-white/[0.06]"></div>
+        </div>
+
+        <!-- Disematkan (Pinned Notes) — ALWAYS FULL WIDTH -->
+        <div id="home-pinned-section" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold flex items-center gap-1.5">
+              <span>Disematkan</span>
+              <span id="pinned-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amberBrand/20 text-amber-800 dark:text-amber-300">0</span>
+            </h2>
+          </div>
+          <div id="home-pinned-list" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+        <!-- Catatan Terbaru -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">Catatan Terbaru</h2>
+            <button type="button" onclick="window.__MW.switchTab('notes')" class="text-xs font-semibold text-amber-600 dark:text-amber-400">Lihat Semua</button>
+          </div>
+          <div id="home-recent-list" class="grid grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CATATAN & PIPELINE (#view-notes) ==================== -->
+      <section id="view-notes" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-xl font-extrabold tracking-tight">Catatan &amp; Pipeline</h1>
+          <button type="button" onclick="window.__MW.createNewNote()" class="px-3.5 py-2 rounded-full bg-amberBrand text-[#18181B] text-xs font-extrabold shadow-sm">+ Catatan</button>
+        </div>
+
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-black/[0.05] dark:bg-white/[0.08]">
+          <button id="subtab-all-notes" type="button" onclick="window.__MW.switchNotesSubtab('all')" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-zinc-900 shadow-sm transition">Semua Catatan</button>
+          <button id="subtab-kanban" type="button" onclick="window.__MW.switchNotesSubtab('kanban')" class="py-2 rounded-xl text-xs font-bold text-zinc-500 dark:text-zinc-400 transition">Pipeline Kanban</button>
+        </div>
+
+        <div class="space-y-2">
+          <div id="filter-platform-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="filter-format-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <div id="notes-all-container" class="space-y-3">
+          <div id="notes-pinned-grid" class="grid grid-cols-1 gap-3"></div>
+          <div id="notes-main-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="notes-kanban-container" class="hidden overflow-x-auto no-scrollbar pb-4 -mx-4 px-4">
+          <div id="kanban-board" class="flex gap-3 min-w-max"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: JOURNAL & ESAI (#view-journal) ==================== -->
+      <section id="view-journal" class="hidden space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight">Journal &amp; Esai</h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Ruang tulisan panjang &amp; draf Substack</p>
+          </div>
+          <button type="button" onclick="window.__MW.createNewJournal()" class="px-3.5 py-2 rounded-full bg-amberBrand text-[#18181B] text-xs font-extrabold shadow-sm shrink-0">+ Esai</button>
+        </div>
+        <div id="journal-list" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== TAB 4: KALENDER (#view-calendar) ==================== -->
+      <section id="view-calendar" class="hidden space-y-5">
+        <div class="rounded-3xl bg-white dark:bg-[#222226] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" onclick="window.__MW.changeCalendarMonth(-1)" class="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <h2 id="calendar-month-title" class="text-sm font-extrabold">Desember 2026</h2>
+            <button type="button" onclick="window.__MW.changeCalendarMonth(1)" class="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-400 mb-1.5">
+            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="calendar-schedule-heading" class="text-sm font-extrabold">Semua Jadwal Desember</h2>
+            <button type="button" onclick="window.__MW.openScheduleModal()" class="px-3 py-1.5 rounded-full bg-[#18181B] dark:bg-amberBrand text-white dark:text-[#18181B] text-xs font-bold">+ Tambah</button>
+          </div>
+          <div id="calendar-timeline" class="space-y-3"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== STICKY BOTTOM NAVIGATION ==================== -->
+  <nav id="bottom-nav" class="bottom-nav-shell fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-[440px]">
+    <div class="bg-white/80 dark:bg-zinc-900/80 border border-black/[0.08] dark:border-white/[0.1] rounded-full shadow-lg px-2.5 py-2 grid grid-cols-5 items-center relative">
+      <button type="button" onclick="window.__MW.switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-full text-[11px] font-bold transition text-[#18181B] dark:text-white bg-black/[0.06] dark:bg-white/[0.1]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg>
+        <span class="leading-none">Home</span>
+      </button>
+      <button type="button" onclick="window.__MW.switchTab('notes')" data-nav="notes" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-full text-[11px] font-bold transition text-zinc-500 dark:text-zinc-400">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        <span class="leading-none">Catatan</span>
+      </button>
+
+      <div class="flex items-center justify-center">
+        <button type="button" onclick="window.__MW.createNewNote()" title="Catatan Baru" class="-mt-6 w-14 h-14 rounded-full bg-amberBrand text-[#18181B] shadow-lg ring-4 ring-white dark:ring-zinc-900 flex items-center justify-center transform active:scale-95 transition">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <button type="button" onclick="window.__MW.switchTab('journal')" data-nav="journal" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-full text-[11px] font-bold transition text-zinc-500 dark:text-zinc-400">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        <span class="leading-none">Journal</span>
+      </button>
+      <button type="button" onclick="window.__MW.switchTab('calendar')" data-nav="calendar" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-full text-[11px] font-bold transition text-zinc-500 dark:text-zinc-400">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span class="leading-none">Kalender</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== FULL ARTICLE EDITOR (#note-editor) ==================== -->
+  <div id="note-editor" class="overlay-hidden editor-surface fixed inset-0 z-50 bg-white dark:bg-[#121212] flex flex-col">
+    <!-- Sticky Top Toolbar -->
+    <div class="editor-surface sticky top-0 z-20 px-2.5 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-1">
+      <button type="button" onclick="window.__MW.closeEditors()" title="Kembali" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <div class="flex-1 flex items-center justify-center gap-0.5 overflow-x-auto no-scrollbar">
+        <div id="editor-toolbar-default" class="flex items-center justify-center gap-0.5">
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.execCmd('undo')" ontouchstart="event.preventDefault(); window.__MW.execCmd('undo')" title="Undo" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.execCmd('redo')" ontouchstart="event.preventDefault(); window.__MW.execCmd('redo')" title="Redo" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.cycleList()" ontouchstart="event.preventDefault(); window.__MW.cycleList()" title="List Cycle" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.insertQuote()" ontouchstart="event.preventDefault(); window.__MW.insertQuote()" title="Quote Card" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.insertImage()" ontouchstart="event.preventDefault(); window.__MW.insertImage()" title="Sisipkan Gambar" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </button>
+        </div>
+
+        <div id="editor-toolbar-format" class="hidden items-center justify-center gap-0.5">
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.execCmd('bold')" ontouchstart="event.preventDefault(); window.__MW.execCmd('bold')" class="editor-toolbar-btn font-extrabold text-sm hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">B</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.execCmd('italic')" ontouchstart="event.preventDefault(); window.__MW.execCmd('italic')" class="editor-toolbar-btn italic font-serif font-bold text-sm hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">I</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.execCmd('underline')" ontouchstart="event.preventDefault(); window.__MW.execCmd('underline')" class="editor-toolbar-btn underline font-bold text-sm hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">U</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.execCmd('strikeThrough')" ontouchstart="event.preventDefault(); window.__MW.execCmd('strikeThrough')" class="editor-toolbar-btn line-through font-bold text-sm hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">S</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.formatHeading('H1')" ontouchstart="event.preventDefault(); window.__MW.formatHeading('H1')" class="editor-toolbar-btn font-bold text-xs hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">H1</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.formatHeading('H2')" ontouchstart="event.preventDefault(); window.__MW.formatHeading('H2')" class="editor-toolbar-btn font-bold text-xs hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">H2</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.formatHeading('H3')" ontouchstart="event.preventDefault(); window.__MW.formatHeading('H3')" class="editor-toolbar-btn font-bold text-xs hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">H3</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.formatHeading('H4')" ontouchstart="event.preventDefault(); window.__MW.formatHeading('H4')" class="editor-toolbar-btn font-bold text-xs hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">H4</button>
+          <button type="button" onmousedown="event.preventDefault(); window.__MW.insertLink()" ontouchstart="event.preventDefault(); window.__MW.insertLink()" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]" title="Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-0.5">
+        <button type="button" onclick="window.__MW.toggleFullscreen()" title="Layar Penuh" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+        </button>
+        <button type="button" onclick="window.__MW.openEditorMetaModal()" title="Metadata & Warna" class="editor-toolbar-btn hover:bg-black/[0.05] dark:hover:bg-white/[0.08]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Pure White/Dark Body -->
+    <div id="editor-scroll-area" class="editor-surface flex-1 overflow-y-auto px-4 py-4">
+      <div class="max-w-xl mx-auto space-y-3 pb-24">
+        <div id="editor-cover-wrap" class="hidden relative rounded-2xl overflow-hidden shadow-sm">
+          <img id="editor-cover-img" src="" alt="Cover" class="w-full h-48 object-cover" />
+          <button type="button" onclick="window.__MW.removeEditorCover()" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/60 text-white text-[11px] font-bold">Hapus Cover</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="window.__MW.triggerEditorCover()" class="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[11px] font-semibold">+ Cover</button>
+          <button type="button" onclick="window.__MW.addEditorTag()" class="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[11px] font-semibold">+ Tag</button>
+          <div id="editor-tags-row" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <input id="editor-title-input" type="text" oninput="window.__MW.scheduleSave()" placeholder="Judul catatan..." class="w-full bg-transparent text-2xl font-extrabold tracking-tight focus:outline-none placeholder:opacity-40" />
+        <div id="editor-content" contenteditable="true" oninput="window.__MW.scheduleSave()" data-placeholder="Mulai menulis ide hebatmu di sini... (Blok teks untuk memunculkan toolbar format)" class="rich-editor text-[15px]"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <div class="editor-surface px-4 py-2.5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-xs font-semibold">
+      <div class="flex items-center gap-3">
+        <span id="editor-save-status" class="text-emerald-600 dark:text-emerald-400">● Tersimpan</span>
+        <span id="editor-word-count" class="opacity-65">0 kata</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="editor-lock-btn" type="button" onclick="window.__MW.toggleEditorLock()" class="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08]">Buka</button>
+        <button id="editor-pin-btn" type="button" onclick="window.__MW.toggleEditorPin()" class="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08]">Semat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strict Isolated Journal Editor Anchor -->
+  <div id="journal-editor" class="overlay-hidden editor-surface fixed inset-0 z-50 bg-white dark:bg-[#121212]"></div>
+
+  <!-- Hidden File Inputs -->
+  <input id="input-cover-file" type="file" accept="image/*" class="hidden" onchange="window.__MW.handleCoverFile(event)" />
+  <input id="input-import-json" type="file" accept="application/json" class="hidden" onchange="window.__MW.handleImportJSON(event)" />
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Hold Card Context Modal (#note-context-modal) -->
+  <div id="note-context-modal" class="hidden fixed inset-0 z-[100] bg-black/45 flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) window.__MW.closeModal('note-context-modal')">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#222226] p-4 shadow-2xl border border-black/[0.08] dark:border-white/[0.1] animate-fade-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Kustomisasi Kartu Catatan</h3>
+        <button type="button" onclick="window.__MW.closeModal('note-context-modal')" class="w-7 h-7 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">✕</button>
+      </div>
+      <div>
+        <p class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-2">Palet Solid &amp; Calm</p>
+        <div id="hold-palette-grid" class="grid grid-cols-4 gap-2"></div>
+      </div>
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">Custom HEX</p>
+        <div class="flex items-center gap-2">
+          <input id="hold-hex-picker" type="color" value="#FFF6EE" oninput="document.getElementById('hold-hex-input').value = this.value.toUpperCase()" class="w-10 h-10 rounded-xl border-0 p-0 cursor-pointer bg-transparent" />
+          <input id="hold-hex-input" type="text" value="#FFF6EE" class="flex-1 px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] dark:border-white/[0.1] text-xs font-mono font-bold uppercase" />
+          <button type="button" onclick="window.__MW.applyHoldCustomHex()" class="px-3.5 py-2 rounded-xl bg-[#18181B] dark:bg-amberBrand text-white dark:text-[#18181B] text-xs font-bold">Terapkan</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 pt-1 border-t border-black/[0.06] dark:border-white/[0.08]">
+        <button id="hold-pin-btn" type="button" onclick="window.__MW.toggleHoldCardPin()" class="py-2.5 rounded-2xl bg-amberBrand/20 text-amber-800 dark:text-amber-300 text-xs font-bold">Pin</button>
+        <button type="button" onclick="window.__MW.deleteHoldCard()" class="py-2.5 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Hapus</button>
+        <button type="button" onclick="window.__MW.closeModal('note-context-modal')" class="py-2.5 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Quick-Action Customize Modal -->
+  <div id="create-customize-modal" class="hidden fixed inset-0 z-[100] bg-black/45 flex items-center justify-center p-4" onclick="if(event.target===this) window.__MW.closeModal('create-customize-modal')">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#222226] p-4 shadow-2xl animate-fade-up space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Kustomisasi Kartu Cepat</h3>
+        <button type="button" onclick="window.__MW.closeModal('create-customize-modal')" class="w-7 h-7 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">✕</button>
+      </div>
+      <div id="create-palette-grid" class="grid grid-cols-4 gap-2"></div>
+      <div>
+        <label class="text-[11px] font-bold text-zinc-500 block mb-1">URL Gambar Latar (opsional)</label>
+        <input id="create-bg-url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-xs" />
+      </div>
+      <button type="button" onclick="window.__MW.saveCreateCardCustomize()" class="w-full py-2.5 rounded-2xl bg-amberBrand text-[#18181B] text-xs font-extrabold">Simpan</button>
+    </div>
+  </div>
+
+  <!-- Editor Metadata Modal -->
+  <div id="editor-meta-modal" class="hidden fixed inset-0 z-[100] bg-black/45 flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) window.__MW.closeModal('editor-meta-modal')">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#222226] p-4 shadow-2xl animate-fade-up space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Metadata &amp; Warna Kartu</h3>
+        <button type="button" onclick="window.__MW.closeModal('editor-meta-modal')" class="w-7 h-7 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] font-bold text-zinc-500 block mb-1">Status</label>
+          <select id="meta-status" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 text-xs font-semibold border border-black/[0.06]">
+            <option value="Ide">Ide</option>
+            <option value="Drafting">Drafting</option>
+            <option value="Editing">Editing</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Published">Published</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-zinc-500 block mb-1">Platform</label>
+          <select id="meta-platform" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 text-xs font-semibold border border-black/[0.06]">
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Substack">Substack</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="text-[11px] font-bold text-zinc-500 block mb-1">Format</label>
+          <select id="meta-format" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 text-xs font-semibold border border-black/[0.06]">
+            <option value="Shorts">Shorts</option>
+            <option value="Carousel">Carousel</option>
+            <option value="Long Video">Long Video</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-zinc-500 block mb-1.5">Warna Kartu (di daftar catatan)</label>
+        <div id="editor-palette-grid" class="grid grid-cols-4 gap-2 mb-2"></div>
+        <div class="flex items-center gap-2">
+          <input id="editor-hex-picker" type="color" value="#FFF6EE" oninput="document.getElementById('editor-hex-input').value = this.value.toUpperCase()" class="w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer" />
+          <input id="editor-hex-input" type="text" value="#FFF6EE" class="flex-1 px-3 py-1.5 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-xs font-mono font-bold uppercase" />
+          <button type="button" onclick="window.__MW.applyEditorCustomHex()" class="px-3 py-1.5 rounded-xl bg-[#18181B] dark:bg-amberBrand text-white dark:text-[#18181B] text-xs font-bold">Terapkan</button>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="window.__MW.saveEditorMeta()" class="flex-1 py-2.5 rounded-2xl bg-amberBrand text-[#18181B] text-xs font-extrabold">Simpan</button>
+        <button type="button" onclick="window.__MW.deleteCurrentEditorItem()" class="px-4 py-2.5 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Edit Modal -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-[100] bg-black/45 flex items-center justify-center p-4" onclick="if(event.target===this) window.__MW.closeModal('stats-modal')">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#222226] p-4 shadow-2xl animate-fade-up space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Edit Statistik</h3>
+        <button type="button" onclick="window.__MW.closeModal('stats-modal')" class="w-7 h-7 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label class="text-[11px] font-bold text-zinc-500 block mb-1">Post Bulan Ini</label>
+          <input id="input-stat-posts" type="number" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-sm font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-zinc-500 block mb-1">Target Post</label>
+          <input id="input-stat-target" type="number" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-sm font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-zinc-500 block mb-1">Total Followers</label>
+          <input id="input-stat-followers" type="text" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-sm font-bold" />
+        </div>
+      </div>
+      <button type="button" onclick="window.__MW.saveStatsModal()" class="w-full py-2.5 rounded-2xl bg-amberBrand text-[#18181B] text-xs font-extrabold">Simpan Statistik</button>
+    </div>
+  </div>
+
+  <!-- Add Schedule Modal -->
+  <div id="schedule-modal" class="hidden fixed inset-0 z-[100] bg-black/45 flex items-center justify-center p-4" onclick="if(event.target===this) window.__MW.closeModal('schedule-modal')">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#222226] p-4 shadow-2xl animate-fade-up space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Tambah Jadwal</h3>
+        <button type="button" onclick="window.__MW.closeModal('schedule-modal')" class="w-7 h-7 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="sched-title" type="text" placeholder="Judul jadwal konten..." class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-xs font-semibold" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="sched-date" type="date" class="px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-xs font-semibold" />
+          <select id="sched-category" class="px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-xs font-semibold">
+            <option value="SHORTS">SHORTS</option>
+            <option value="CAROUSEL">CAROUSEL</option>
+            <option value="LONG VIDEO">LONG VIDEO</option>
+            <option value="ESAI">ESAI</option>
+          </select>
+        </div>
+        <div id="sched-color-row" class="flex items-center gap-2 flex-wrap"></div>
+      </div>
+      <button type="button" onclick="window.__MW.saveSchedule()" class="w-full py-2.5 rounded-2xl bg-amberBrand text-[#18181B] text-xs font-extrabold">Simpan Jadwal</button>
+    </div>
+  </div>
+
+  <!-- Backup & PWA Modal -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-[110] bg-black/50 flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) window.__MW.closeModal('backup-modal')">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#222226] p-5 shadow-2xl border border-black/[0.08] dark:border-white/[0.1] animate-fade-up max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">My Workspace Backup</h3>
+          <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">v3.3.0 • Schema v5</p>
+        </div>
+        <button type="button" onclick="window.__MW.closeModal('backup-modal')" class="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-xs font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-black/[0.05] dark:bg-white/[0.08]">
+        <button id="backup-tab-data" type="button" onclick="window.__MW.switchBackupTab('data')" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-zinc-900 shadow-sm">Data &amp; Backup</button>
+        <button id="backup-tab-pwa" type="button" onclick="window.__MW.switchBackupTab('pwa')" class="py-2 rounded-xl text-xs font-bold text-zinc-500">Install App (PWA)</button>
+      </div>
+
+      <div id="backup-panel-data" class="space-y-4">
+        <div class="rounded-2xl bg-[#FBF9F4] dark:bg-zinc-800/70 p-3.5 border border-black/[0.05] dark:border-white/[0.06]">
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span>Penyimpanan Lokal</span>
+            <span id="storage-meter-label">0 KB / 204800 KB</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+            <div id="storage-meter-bar" class="h-full bg-amberBrand rounded-full transition-all" style="width: 1%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="window.__MW.exportJSON()" class="py-2.5 rounded-2xl bg-[#18181B] dark:bg-white text-white dark:text-[#18181B] text-xs font-bold">Export JSON</button>
+          <button type="button" onclick="document.getElementById('input-import-json').click()" class="py-2.5 rounded-2xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-bold">Import JSON</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold">Safety Snapshots</h4>
+            <button type="button" onclick="window.__MW.createSnapshot()" class="px-2.5 py-1 rounded-full bg-amberBrand/25 text-amber-800 dark:text-amber-300 text-[11px] font-bold">+ Simpan</button>
+          </div>
+          <div id="snapshots-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <h4 class="text-xs font-extrabold">GitHub Gist Sync</h4>
+          <input id="gist-token-input" type="password" placeholder="Personal Access Token (scope: gist)" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-xs" />
+          <input id="gist-id-input" type="text" placeholder="Gist ID (opsional, otomatis terisi saat Push)" class="w-full px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800 border border-black/[0.08] text-xs font-mono" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="window.__MW.pushToGist()" class="py-2.5 rounded-2xl bg-amberBrand text-[#18181B] text-xs font-extrabold">Push ke Gist</button>
+            <button type="button" onclick="window.__MW.pullFromGist()" class="py-2.5 rounded-2xl bg-black/[0.06] dark:bg-white/[0.1] text-xs font-bold">Ambil dari Gist</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="backup-panel-pwa" class="hidden space-y-2.5">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">Unduh aset PWA berikut agar My Workspace dapat di-install secara offline.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="window.__MW.downloadPwaFile('manifest')" class="py-2.5 rounded-2xl bg-black/[0.05] dark:bg-white/[0.09] text-xs font-bold">manifest.json</button>
+          <button type="button" onclick="window.__MW.downloadPwaFile('sw')" class="py-2.5 rounded-2xl bg-black/[0.05] dark:bg-white/[0.09] text-xs font-bold">sw.js</button>
+          <button type="button" onclick="window.__MW.downloadPwaIcon(192)" class="py-2.5 rounded-2xl bg-black/[0.05] dark:bg-white/[0.09] text-xs font-bold">icon-192.png</button>
+          <button type="button" onclick="window.__MW.downloadPwaIcon(512)" class="py-2.5 rounded-2xl bg-black/[0.05] dark:bg-white/[0.09] text-xs font-bold">icon-512.png</button>
+        </div>
+        <button type="button" onclick="window.__MW.downloadPwaFile('readme')" class="w-full py-2.5 rounded-2xl bg-[#18181B] dark:bg-amberBrand text-white dark:text-[#18181B] text-xs font-extrabold">README.md</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SINGLE CLEAN IIFE SCRIPT -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'popwave_studio_data';
+      var SCHEMA_VERSION = 5;
+      var APP_VERSION = '3.3.0';
+
+      var SOLID_PALETTE = [
+        { name: 'Cream', bg: '#FFF6EE' },
+        { name: 'Lavender', bg: '#C6C2F2' },
+        { name: 'Lime', bg: '#D6DC82' },
+        { name: 'Cherry', bg: '#D86072' },
+        { name: 'Obsidian', bg: '#262628' },
+        { name: 'Sunflower Gold', bg: '#FFB62E' },
+        { name: 'Maya Blue', bg: '#7CC3FF' },
+        { name: 'Tiger Flame', bg: '#FE6237' }
+      ];
+
+      var KANBAN_STATUSES = ['Ide', 'Drafting', 'Editing', 'Scheduled', 'Published'];
+      var PLATFORMS = ['Semua', 'Instagram', 'TikTok', 'YouTube', 'Substack'];
+      var FORMATS = ['Semua Format', 'Shorts', 'Carousel', 'Long Video'];
+      var INDO_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      var INDO_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+      var state = null;
+      var currentTab = 'home';
+      var notesSubtab = 'all';
+      var selectedDateStr = '2026-12-17';
+      var calendarMonth = 11; // Desember
+      var calendarYear = 2026;
+      var searchQuery = '';
+      var activeTagFilter = 'all';
+      var activePlatformFilter = 'Semua';
+      var activeFormatFilter = 'Semua Format';
+      var tagFilterOpen = false;
+      var todoBodyOpen = true;
+      var headerToolsOpen = false;
+
+      var activeEditorType = null;
+      var activeEditorId = null;
+      var editorSaveTimer = null;
+      var listCycleIndex = 0;
+
+      var holdTimer = null;
+      var holdCardId = null;
+      var createCustomizeTarget = null;
+      var draggedNoteId = null;
+      var selectedSchedColor = '#FCE7F3';
+      var navScrollTimer = null;
+
+      function $(id) { return document.getElementById(id); }
+
+      function getContrastText(hex) {
+        try {
+          if (!hex || typeof hex !== 'string') return '#18181B';
+          var clean = hex.replace('#', '').trim();
+          if (clean.length === 3) clean = clean.split('').map(function (c) { return c + c; }).join('');
+          if (clean.length !== 6) return '#18181B';
+          var r = parseInt(clean.substring(0, 2), 16);
+          var g = parseInt(clean.substring(2, 4), 16);
+          var b = parseInt(clean.substring(4, 6), 16);
+          return ((0.299 * r + 0.587 * g + 0.114 * b) / 255) > 0.58 ? '#18181B' : '#FAFAFA';
+        } catch (e) {
+          return '#18181B';
+        }
+      }
+
+      function stripHtml(html) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = html || '';
+        return (tmp.textContent || tmp.innerText || '').trim();
+      }
+
+      function countWords(text) {
+        var c = (text || '').trim();
+        return c ? c.split(/\s+/).length : 0;
+      }
+
+      function showToast(msg, type) {
+        var wrap = $('toast-container');
+        if (!wrap) return;
+        var el = document.createElement('div');
+        var cls = type === 'error' ? 'bg-rose-600 text-white' : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-[#18181B] dark:bg-white text-white dark:text-[#18181B]');
+        el.className = cls + ' px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg animate-fade-up pointer-events-auto text-center';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 2300);
+      }
+
+      function openModal(id) { var el = $(id); if (el) el.classList.remove('hidden'); }
+      function closeModal(id) { var el = $(id); if (el) el.classList.add('hidden'); }
+
+      function getDefaultState() {
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          appVersion: APP_VERSION,
+          theme: 'light',
+          viewMode: 'grid',
+          customPalette: SOLID_PALETTE.slice(),
+          createCards: {
+            note: { bg: '', bgImage: '' },
+            task: { bg: '', bgImage: '' }
+          },
+          stats: {
+            postsThisMonth: 12,
+            targetPost: 20,
+            totalFollowers: '14.2K',
+            prevSeries: [2, 4, 3, 6, 5, 7, 8],
+            currSeries: [3, 5, 6, 7, 9, 10, 12]
+          },
+          todos: [
+            { id: 't1', text: 'Riset hook 3 detik pertama untuk Shorts', done: true },
+            { id: 't2', text: 'Desain slide cover Carousel minggu ini', done: false },
+            { id: 't3', text: 'Finalisasi naskah video panjang YouTube', done: false }
+          ],
+          notes: [
+            {
+              id: 'n1',
+              title: '3 Pola Storytelling untuk Konten Pendek',
+              content: '<p>Gunakan struktur <strong>Hook → Konflik → Solusi</strong> agar retensi penonton stabil di atas 60%.</p><ul><li>Mulai dengan pertanyaan relevan</li><li>Potong jeda napas</li><li>Akhiri dengan CTA natural</li></ul>',
+              status: 'Drafting',
+              platform: 'YouTube',
+              format: 'Shorts',
+              tags: ['storytelling', 'hook'],
+              pinned: true,
+              locked: false,
+              customBgHex: '#FFF6EE',
+              customTextHex: '#18181B',
+              coverImage: '',
+              updatedAt: Date.now() - 3600000
+            },
+            {
+              id: 'n2',
+              title: 'Carousel: Setup Meja Minimalis Kreator',
+              content: '<p>Bahas pencahayaan warm, mikrofon ringkas, dan manajemen kabel bersih.</p>',
+              status: 'Ide',
+              platform: 'Instagram',
+              format: 'Carousel',
+              tags: ['setup', 'gear'],
+              pinned: false,
+              locked: false,
+              customBgHex: '#C6C2F2',
+              customTextHex: '#18181B',
+              coverImage: '',
+              updatedAt: Date.now() - 7200000
+            },
+            {
+              id: 'n3',
+              title: 'Breakdown Editing Ritme Cepat',
+              content: '<p>Kombinasi jump cut, J-cut audio, dan B-roll 1.5 detik.</p>',
+              status: 'Editing',
+              platform: 'TikTok',
+              format: 'Long Video',
+              tags: ['editing'],
+              pinned: false,
+              locked: false,
+              customBgHex: '#D6DC82',
+              customTextHex: '#18181B',
+              coverImage: '',
+              updatedAt: Date.now() - 10800000
+            }
+          ],
+          journals: [
+            {
+              id: 'j1',
+              title: 'Membangun Konsistensi Tanpa Kehabisan Energi',
+              content: '<p>Banyak kreator berhenti bukan karena kehabisan ide, tetapi karena sistem kerja yang terlalu berat. Dengan membagi proses menjadi batching riset, penulisan, dan produksi, kita bisa menjaga ritme berkarya dalam jangka panjang.</p><blockquote>Kualitas terbaik lahir dari kebiasaan yang bisa diulang setiap minggu.</blockquote>',
+              status: 'Published',
+              tags: ['esai'],
+              coverImage: 'https://placehold.co/800x400/FFB62E/18181B?text=Creator+Journal',
+              locked: false,
+              pinned: false,
+              updatedAt: Date.now() - 86400000
+            }
+          ],
+          schedules: [
+            { id: 's1', title: 'Riset Hook & Outline Carousel', date: '2026-12-15', category: 'CAROUSEL', bgColor: '#E0F2FE', done: true },
+            { id: 's2', title: 'Upload Shorts: 3 Pola Storytelling', date: '2026-12-17', category: 'SHORTS', bgColor: '#FCE7F3', done: false }
+          ],
+          snapshots: [],
+          gist: { token: '', id: '' }
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) { state = getDefaultState(); saveState(); return; }
+          var parsed = JSON.parse(raw);
+          var def = getDefaultState();
+          state = Object.assign({}, def, parsed);
+          if (!Array.isArray(state.notes)) state.notes = def.notes;
+          if (!Array.isArray(state.journals)) state.journals = def.journals;
+          if (!Array.isArray(state.todos)) state.todos = def.todos;
+          if (!Array.isArray(state.schedules)) state.schedules = def.schedules;
+          if (!Array.isArray(state.snapshots)) state.snapshots = [];
+          if (!Array.isArray(state.customPalette) || !state.customPalette.length) state.customPalette = SOLID_PALETTE.slice();
+          if (!state.createCards) state.createCards = def.createCards;
+          if (!state.stats) state.stats = def.stats;
+          if (!state.gist) state.gist = { token: '', id: '' };
+          state.schemaVersion = SCHEMA_VERSION;
+        } catch (e) {
+          state = getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function applyTheme() {
+        var root = document.documentElement;
+        if (state.theme === 'dark') { root.classList.add('dark'); root.classList.remove('light'); }
+        else { root.classList.remove('dark'); root.classList.add('light'); }
+        var icon = $('icon-theme');
+        if (icon) {
+          icon.innerHTML = state.theme === 'dark'
+            ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/>'
+            : '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+        }
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(); saveState(); renderStatsChart();
+      }
+
+      function toggleViewMode() {
+        state.viewMode = state.viewMode === 'grid' ? 'list' : 'grid';
+        saveState(); renderHome(); renderNotesTab();
+        showToast(state.viewMode === 'grid' ? 'Mode Grid (2 kolom)' : 'Mode List (1 kolom)');
+      }
+
+      function toggleHeaderTools() {
+        headerToolsOpen = !headerToolsOpen;
+        var tray = $('header-tools-tray');
+        var btn = $('btn-header-menu');
+        var icon = $('icon-header-menu');
+        if (!tray || !btn || !icon) return;
+        if (headerToolsOpen) {
+          tray.classList.remove('max-w-0', 'opacity-0', 'pointer-events-none');
+          tray.classList.add('max-w-[190px]', 'opacity-100');
+          btn.classList.add('bg-rose-500/15', 'text-rose-600', 'dark:text-rose-400');
+          icon.innerHTML = '<path d="M18 6L6 18M6 6l12 12"/>';
+        } else {
+          tray.classList.add('max-w-0', 'opacity-0', 'pointer-events-none');
+          tray.classList.remove('max-w-[190px]', 'opacity-100');
+          btn.classList.remove('bg-rose-500/15', 'text-rose-600', 'dark:text-rose-400');
+          icon.innerHTML = '<circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/><circle cx="5" cy="12" r="1.5" fill="currentColor"/>';
+        }
+      }
+
+      function toggleSearchBar() {
+        var wrap = $('global-search-wrap');
+        if (!wrap) return;
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) { var i = $('global-search-input'); if (i) i.focus(); }
+      }
+
+      function handleSearch(val) {
+        searchQuery = (val || '').trim().toLowerCase();
+        renderHome(); renderNotesTab(); renderJournalTab();
+      }
+
+      function clearSearch() {
+        searchQuery = '';
+        var i = $('global-search-input'); if (i) i.value = '';
+        renderHome(); renderNotesTab(); renderJournalTab();
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+          else if (document.exitFullscreen) document.exitFullscreen();
+        } catch (e) { showToast('Fullscreen tidak tersedia'); }
+      }
+
+      /* STRICT CLOSE EDITORS (prevents overlap over Home/Catatan) */
+      function closeEditors(skipRender) {
+        if (activeEditorId) saveEditorNow();
+        var ne = $('note-editor'), je = $('journal-editor');
+        if (ne) ne.classList.add('overlay-hidden');
+        if (je) je.classList.add('overlay-hidden');
+        activeEditorId = null;
+        activeEditorType = null;
+        if (!skipRender) {
+          renderHome();
+          renderNotesTab();
+          renderJournalTab();
+          renderFormatCards();
+        }
+      }
+
+      /* STRICT VIEW ISOLATION */
+      function switchTab(tab) {
+        closeEditors(true);
+        currentTab = tab;
+        ['home', 'notes', 'journal', 'calendar'].forEach(function (t) {
+          var s = $('view-' + t);
+          if (s) s.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          var active = b.dataset.nav === tab;
+          b.classList.toggle('text-[#18181B]', active);
+          b.classList.toggle('dark:text-white', active);
+          b.classList.toggle('bg-black/[0.06]', active);
+          b.classList.toggle('dark:bg-white/[0.1]', active);
+          b.classList.toggle('text-zinc-500', !active);
+          b.classList.toggle('dark:text-zinc-400', !active);
+        });
+        if (tab === 'home') renderHome();
+        if (tab === 'notes') renderNotesTab();
+        if (tab === 'journal') renderJournalTab();
+        if (tab === 'calendar') renderCalendarTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderHome() {
+        var g = $('greeting-date');
+        if (g) g.textContent = 'Kamis, 17 Desember 2026';
+        renderWeekStrip();
+        renderStatsChart();
+        renderCreateCards();
+        renderTodos();
+        renderFormatCards();
+        renderTagFilterChips();
+
+        var filtered = getFilteredNotes(true);
+        var pinned = filtered.filter(function (n) { return n.pinned; });
+        var unpinned = filtered.filter(function (n) { return !n.pinned; });
+
+        var pc = $('pinned-count'); if (pc) pc.textContent = pinned.length;
+        var ps = $('home-pinned-section');
+        var pl = $('home-pinned-list');
+        if (ps && pl) {
+          ps.classList.toggle('hidden', pinned.length === 0);
+          pl.innerHTML = pinned.map(function (n) { return buildNoteCardHTML(n, true); }).join('');
+          attachNoteCardListeners(pl);
+        }
+
+        var rl = $('home-recent-list');
+        if (rl) {
+          rl.className = state.viewMode === 'list' ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3';
+          rl.innerHTML = unpinned.length
+            ? unpinned.slice(0, 6).map(function (n) { return buildNoteCardHTML(n, false); }).join('')
+            : '<div class="col-span-full text-center py-8 text-xs text-zinc-400">Belum ada catatan.</div>';
+          attachNoteCardListeners(rl);
+        }
+      }
+
+      function renderWeekStrip() {
+        var strip = $('home-week-strip');
+        if (!strip) return;
+        var days = [
+          { d: 'Sen', n: 14, iso: '2026-12-14' },
+          { d: 'Sel', n: 15, iso: '2026-12-15' },
+          { d: 'Rab', n: 16, iso: '2026-12-16' },
+          { d: 'Kam', n: 17, iso: '2026-12-17' },
+          { d: 'Jum', n: 18, iso: '2026-12-18' },
+          { d: 'Sab', n: 19, iso: '2026-12-19' },
+          { d: 'Min', n: 20, iso: '2026-12-20' }
+        ];
+        strip.innerHTML = days.map(function (item) {
+          var isAct = item.iso === selectedDateStr;
+          var has = state.schedules.some(function (s) { return s.date === item.iso; });
+          return '<button type="button" onclick="window.__MW.selectHomeDate(\'' + item.iso + '\')" class="flex flex-col items-center justify-center py-2.5 rounded-2xl border transition ' + (isAct ? 'bg-amberBrand border-amberBrand text-[#18181B] shadow-sm' : 'bg-white dark:bg-[#222226] border-black/[0.06] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300') + '">' +
+            '<span class="text-[10px] font-bold opacity-75">' + item.d + '</span>' +
+            '<span class="text-sm font-extrabold mt-0.5">' + item.n + '</span>' +
+            '<span class="w-1.5 h-1.5 rounded-full mt-1 ' + (has ? (isAct ? 'bg-[#18181B]' : 'bg-amberBrand') : 'bg-transparent') + '"></span>' +
+          '</button>';
+        }).join('');
+
+        var st = $('home-date-status');
+        if (st) {
+          var list = state.schedules.filter(function (s) { return s.date === selectedDateStr; });
+          st.innerHTML = list.length === 0
+            ? '<div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-zinc-500 shrink-0"></span><span class="truncate text-zinc-600 dark:text-zinc-300">Belum ada jadwal di tanggal ini</span></div><span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-400 font-bold text-[10.5px] shrink-0">Kosong</span>'
+            : '<div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-2.5 rounded-full bg-amberBrand shrink-0"></span><span class="truncate text-zinc-700 dark:text-zinc-200">' + list[0].title + '</span></div><button type="button" onclick="window.__MW.switchTab(\'calendar\')" class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold text-[10.5px] shrink-0">Lihat</button>';
+        }
+      }
+
+      function renderStatsChart() {
+        var wrap = $('stats-chart-wrap');
+        if (!wrap) return;
+        var p = state.stats.prevSeries || [2,4,3,6,5,7,8];
+        var c = state.stats.currSeries || [3,5,6,7,9,10,12];
+        var maxV = Math.max.apply(null, p.concat(c, [12]));
+        var midV = Math.round(maxV / 2);
+        var w = 320, h = 104, padL = 22, padR = 8, padT = 8, padB = 20;
+        var cw = w - padL - padR, ch = h - padT - padB;
+        function toPts(arr) {
+          return arr.map(function (v, i) { return [padL + i * (cw / (arr.length - 1)), padT + ch - (v / maxV) * ch]; });
+        }
+        function lp(pts) { return pts.map(function (pt, i) { return (i === 0 ? 'M' : 'L') + pt[0].toFixed(1) + ',' + pt[1].toFixed(1); }).join(' '); }
+        var pPts = toPts(p), cPts = toPts(c);
+        var ap = lp(cPts) + ' L' + cPts[cPts.length - 1][0].toFixed(1) + ',' + (padT + ch) + ' L' + cPts[0][0].toFixed(1) + ',' + (padT + ch) + ' Z';
+        var grid = state.theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(24,24,27,0.08)';
+        var txt = state.theme === 'dark' ? '#A1A1AA' : '#71717A';
+
+        wrap.innerHTML =
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-auto overflow-visible">' +
+            '<defs><linearGradient id="mwAmberGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFB62E" stop-opacity="0.35"/><stop offset="100%" stop-color="#FFB62E" stop-opacity="0.02"/></linearGradient></defs>' +
+            '<line x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" stroke="' + grid + '" stroke-dasharray="3,3"/>' +
+            '<line x1="' + padL + '" y1="' + (padT + ch / 2) + '" x2="' + (w - padR) + '" y2="' + (padT + ch / 2) + '" stroke="' + grid + '" stroke-dasharray="3,3"/>' +
+            '<line x1="' + padL + '" y1="' + (padT + ch) + '" x2="' + (w - padR) + '" y2="' + (padT + ch) + '" stroke="' + grid + '"/>' +
+            '<text x="0" y="' + (padT + 4) + '" font-size="9" fill="' + txt + '" font-weight="600">' + maxV + '</text>' +
+            '<text x="0" y="' + (padT + ch / 2 + 3) + '" font-size="9" fill="' + txt + '" font-weight="600">' + midV + '</text>' +
+            '<text x="0" y="' + (padT + ch + 3) + '" font-size="9" fill="' + txt + '" font-weight="600">0</text>' +
+            '<path d="' + lp(pPts) + '" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="4,3"/>' +
+            '<path d="' + ap + '" fill="url(#mwAmberGrad)"/>' +
+            '<path d="' + lp(cPts) + '" fill="none" stroke="#FFB62E" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<text x="' + padL + '" y="' + (h - 3) + '" font-size="9" fill="' + txt + '" font-weight="600">16 Nov</text>' +
+            '<text x="' + (padL + cw / 2) + '" y="' + (h - 3) + '" text-anchor="middle" font-size="9" fill="' + txt + '" font-weight="600">1 Des</text>' +
+            '<text x="' + (w - padR) + '" y="' + (h - 3) + '" text-anchor="end" font-size="9" fill="' + txt + '" font-weight="600">17 Des</text>' +
+          '</svg>';
+
+        var sp = $('stat-posts-month'); if (sp) sp.textContent = state.stats.postsThisMonth;
+        var st = $('stat-target-post'); if (st) st.textContent = state.stats.targetPost;
+        var sf = $('stat-total-followers'); if (sf) sf.textContent = state.stats.totalFollowers;
+      }
+
+      function renderCreateCards() {
+        ['note', 'task'].forEach(function (type) {
+          var cfg = (state.createCards && state.createCards[type]) || {};
+          var card = $('card-create-' + type);
+          var bgEl = $('bg-create-' + type);
+          if (!card) return;
+          if (cfg.bg) card.style.background = cfg.bg;
+          else card.style.background = type === 'note' ? 'linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%)' : 'linear-gradient(135deg, #F43F5E 0%, #FB7185 100%)';
+          if (bgEl) bgEl.style.backgroundImage = cfg.bgImage ? 'url("' + cfg.bgImage + '")' : 'none';
+        });
+      }
+
+      function initCreateCardListeners() {
+        ['note', 'task'].forEach(function (type) {
+          var card = $('card-create-' + type);
+          if (!card) return;
+          var timer = null, held = false;
+          card.addEventListener('pointerdown', function () {
+            held = false; card.classList.add('is-pressing');
+            timer = setTimeout(function () {
+              held = true; card.classList.remove('is-pressing');
+              card.classList.add('show-palette');
+              openCreateCardCustomize(type);
+            }, 450);
+          });
+          var cancel = function () { clearTimeout(timer); card.classList.remove('is-pressing'); };
+          card.addEventListener('pointerup', cancel);
+          card.addEventListener('pointerleave', cancel);
+          card.addEventListener('pointercancel', cancel);
+          card.addEventListener('click', function () {
+            if (held) return;
+            if (type === 'note') createNewNote();
+            else { todoBodyOpen = true; renderTodos(); var inp = $('todo-input'); if (inp) inp.focus(); }
+          });
+        });
+      }
+
+      function openCreateCardCustomize(type) {
+        createCustomizeTarget = type;
+        var grid = $('create-palette-grid');
+        if (grid) {
+          grid.innerHTML = state.customPalette.map(function (p) {
+            return '<button type="button" onclick="window.__MW.selectCreateColor(\'' + p.bg + '\')" class="h-10 rounded-xl border border-black/10" style="background-color:' + p.bg + '" title="' + p.name + '"></button>';
+          }).join('');
+        }
+        var u = $('create-bg-url'); if (u) u.value = (state.createCards[type] && state.createCards[type].bgImage) || '';
+        openModal('create-customize-modal');
+      }
+
+      function renderTodos() {
+        var pill = $('todo-progress-pill');
+        var total = state.todos.length;
+        var done = state.todos.filter(function (t) { return t.done; }).length;
+        if (pill) pill.textContent = done + '/' + total;
+        var body = $('todo-body'); if (body) body.classList.toggle('hidden', !todoBodyOpen);
+        var chev = $('icon-todo-chevron'); if (chev) chev.style.transform = todoBodyOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+        var list = $('todo-list'); if (!list) return;
+        if (!total) { list.innerHTML = '<p class="text-xs text-zinc-400 text-center py-2">Belum ada tugas produksi.</p>'; return; }
+        list.innerHTML = state.todos.map(function (t) {
+          return '<div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#FBF9F4] dark:bg-zinc-800/60">' +
+            '<button type="button" onclick="window.__MW.toggleTodo(\'' + t.id + '\')" class="w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ' + (t.done ? 'bg-amberBrand border-amberBrand text-[#18181B]' : 'border-zinc-300 dark:border-zinc-600') + '">' +
+              (t.done ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>' : '') +
+            '</button>' +
+            '<span class="flex-1 text-xs font-medium ' + (t.done ? 'line-through opacity-50' : '') + '">' + t.text + '</span>' +
+            '<button type="button" onclick="window.__MW.deleteTodo(\'' + t.id + '\')" class="text-zinc-400 hover:text-rose-500 text-xs px-1">✕</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderFormatCards() {
+        var row = $('format-cards-row'); if (!row) return;
+        var fmts = [
+          { name: 'Shorts', bg: '#FCE7F3', icon: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M10 10l5 2-5 2v-4z" fill="currentColor"/>' },
+          { name: 'Carousel', bg: '#E0F2FE', icon: '<rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="M19 7v10"/>' },
+          { name: 'Long Video', bg: '#FEF3C7', icon: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/>' }
+        ];
+        row.innerHTML = fmts.map(function (f) {
+          var cnt = state.notes.filter(function (n) { return n.format === f.name; }).length;
+          return '<button type="button" onclick="window.__MW.openFormatFilter(\'' + f.name + '\')" class="rounded-3xl p-3.5 text-left border border-black/[0.04] shadow-sm transition transform active:scale-95 flex flex-col items-start gap-2.5" style="background-color:' + f.bg + '; color:#18181B;">' +
+            '<div class="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm"><svg class="w-4 h-4 text-[#18181B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + f.icon + '</svg></div>' +
+            '<div class="w-full min-w-0"><p class="font-extrabold text-xs leading-tight truncate">' + f.name + '</p><p class="text-[11px] font-medium opacity-70 mt-0.5 truncate">' + cnt + ' catatan</p></div>' +
+          '</button>';
+        }).join('');
+      }
+
+      function renderTagFilterChips() {
+        var box = $('tag-filter-chips'); if (!box) return;
+        var set = {};
+        state.notes.forEach(function (n) { (n.tags || []).forEach(function (t) { set[t] = true; }); });
+        var tags = ['all'].concat(Object.keys(set));
+        box.innerHTML = tags.map(function (t) {
+          return '<button type="button" onclick="window.__MW.setTagFilter(\'' + t + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ' + (activeTagFilter === t ? 'bg-amberBrand text-[#18181B]' : 'bg-black/[0.05] dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-300') + '">' + (t === 'all' ? 'Semua' : '#' + t) + '</button>';
+        }).join('');
+      }
+
+      function getFilteredNotes(ignoreDropdowns) {
+        return state.notes.filter(function (n) {
+          if (!ignoreDropdowns) {
+            if (activePlatformFilter !== 'Semua' && n.platform !== activePlatformFilter) return false;
+            if (activeFormatFilter !== 'Semua Format' && n.format !== activeFormatFilter) return false;
+          }
+          if (activeTagFilter !== 'all' && !(n.tags || []).includes(activeTagFilter)) return false;
+          if (searchQuery) {
+            var hay = ((n.title || '') + ' ' + stripHtml(n.content) + ' ' + (n.tags || []).join(' ')).toLowerCase();
+            if (hay.indexOf(searchQuery) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function buildNoteCardHTML(n, full) {
+        var bg = n.customBgHex || '#FFF6EE';
+        var txt = n.customTextHex || getContrastText(bg);
+        var snip = stripHtml(n.content).slice(0, full ? 140 : 80);
+        return '<article data-note-id="' + n.id + '" draggable="true" class="studio-card holdable-card ' + (full ? 'col-span-full w-full' : '') + ' rounded-3xl p-4 border border-black/[0.06] cursor-pointer flex flex-col justify-between gap-2.5" style="background-color:' + bg + '; color:' + txt + ';">' +
+          '<div class="space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/[0.08]" style="color:' + txt + '">' + (n.status || 'Ide') + '</span>' +
+              (n.pinned ? '<span class="text-xs">📌</span>' : '') +
+            '</div>' +
+            '<h3 class="font-extrabold text-sm leading-snug line-clamp-2">' + (n.title || 'Tanpa Judul') + '</h3>' +
+            '<p class="text-[11px] opacity-75 line-clamp-3 leading-relaxed">' + (snip || 'Belum ada isi...') + '</p>' +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-1 text-[10px] font-bold opacity-65 pt-1">' +
+            '<span class="truncate">' + (n.format || 'Shorts') + '</span>' +
+            '<span class="truncate">' + (n.platform || 'YouTube') + '</span>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function attachNoteCardListeners(container) {
+        container.querySelectorAll('[data-note-id]').forEach(function (card) {
+          var id = card.dataset.noteId;
+          var held = false;
+          card.addEventListener('pointerdown', function (e) {
+            if (e.button && e.button !== 0) return;
+            held = false; card.classList.add('is-pressing');
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(function () {
+              held = true; card.classList.remove('is-pressing');
+              openCardHoldModal(id);
+            }, 450);
+          });
+          var cancel = function () { clearTimeout(holdTimer); card.classList.remove('is-pressing'); };
+          card.addEventListener('pointerup', cancel);
+          card.addEventListener('pointercancel', cancel);
+          card.addEventListener('pointerleave', cancel);
+          card.addEventListener('click', function () { if (!held) openEditor('note', id); });
+
+          card.addEventListener('dragstart', function () { draggedNoteId = id; card.classList.add('is-dragging'); });
+          card.addEventListener('dragend', function () {
+            draggedNoteId = null; card.classList.remove('is-dragging');
+            container.querySelectorAll('.drag-over').forEach(function (el) { el.classList.remove('drag-over'); });
+          });
+          card.addEventListener('dragover', function (e) { e.preventDefault(); if (draggedNoteId && draggedNoteId !== id) card.classList.add('drag-over'); });
+          card.addEventListener('dragleave', function () { card.classList.remove('drag-over'); });
+          card.addEventListener('drop', function (e) {
+            e.preventDefault(); card.classList.remove('drag-over');
+            if (!draggedNoteId || draggedNoteId === id) return;
+            var fi = state.notes.findIndex(function (x) { return x.id === draggedNoteId; });
+            var ti = state.notes.findIndex(function (x) { return x.id === id; });
+            if (fi > -1 && ti > -1) {
+              var moved = state.notes.splice(fi, 1)[0];
+              state.notes.splice(ti, 0, moved);
+              saveState(); renderHome(); renderNotesTab(); showToast('Urutan catatan diperbarui');
+            }
+          });
+        });
+      }
+
+      function renderNotesTab() {
+        var pp = $('filter-platform-pills');
+        if (pp) {
+          pp.innerHTML = PLATFORMS.map(function (p) {
+            return '<button type="button" onclick="window.__MW.setPlatformFilter(\'' + p + '\')" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ' + (activePlatformFilter === p ? 'bg-[#18181B] dark:bg-amberBrand text-white dark:text-[#18181B]' : 'bg-white dark:bg-zinc-800 border border-black/[0.06] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300') + '">' + p + '</button>';
+          }).join('');
+        }
+        var fp = $('filter-format-pills');
+        if (fp) {
+          fp.innerHTML = FORMATS.map(function (f) {
+            return '<button type="button" onclick="window.__MW.setFormatFilter(\'' + f + '\')" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ' + (activeFormatFilter === f ? 'bg-amberBrand text-[#18181B]' : 'bg-white dark:bg-zinc-800 border border-black/[0.06] dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300') + '">' + f + '</button>';
+          }).join('');
+        }
+
+        var notes = getFilteredNotes(false);
+        if (notesSubtab === 'all') {
+          var pinned = notes.filter(function (n) { return n.pinned; });
+          var unpinned = notes.filter(function (n) { return !n.pinned; });
+          var pg = $('notes-pinned-grid');
+          var mg = $('notes-main-grid');
+          if (pg) { pg.innerHTML = pinned.map(function (n) { return buildNoteCardHTML(n, true); }).join(''); attachNoteCardListeners(pg); }
+          if (mg) {
+            mg.className = state.viewMode === 'list' ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3';
+            mg.innerHTML = unpinned.length ? unpinned.map(function (n) { return buildNoteCardHTML(n, false); }).join('') : '<div class="col-span-full text-center py-10 text-xs text-zinc-400">Tidak ada catatan.</div>';
+            attachNoteCardListeners(mg);
+          }
+        } else {
+          var board = $('kanban-board'); if (!board) return;
+          board.innerHTML = KANBAN_STATUSES.map(function (status) {
+            var cols = notes.filter(function (n) { return (n.status || 'Ide') === status; });
+            return '<div class="w-64 shrink-0 rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-3 space-y-2.5">' +
+              '<div class="flex items-center justify-between px-1"><h3 class="text-xs font-extrabold">' + status + '</h3><span class="px-2 py-0.5 rounded-full bg-white dark:bg-zinc-800 text-[10px] font-bold">' + cols.length + '</span></div>' +
+              '<div class="space-y-2.5">' + (cols.map(function (n) { return buildNoteCardHTML(n, false); }).join('') || '<p class="text-[11px] text-zinc-400 text-center py-6">Kosong</p>') + '</div>' +
+            '</div>';
+          }).join('');
+          attachNoteCardListeners(board);
+        }
+      }
+
+      function renderJournalTab() {
+        var list = $('journal-list'); if (!list) return;
+        var items = state.journals.filter(function (j) {
+          return !searchQuery || ((j.title || '') + ' ' + stripHtml(j.content)).toLowerCase().indexOf(searchQuery) > -1;
+        });
+        if (!items.length) { list.innerHTML = '<div class="text-center py-12 text-xs text-zinc-400">Belum ada esai.</div>'; return; }
+        list.innerHTML = items.map(function (j) {
+          var plain = stripHtml(j.content);
+          var words = countWords(plain);
+          var readMin = Math.max(1, Math.ceil(words / 200));
+          var cover = j.coverImage || 'https://placehold.co/800x400/FFF6EE/18181B?text=Journal';
+          return '<article onclick="window.__MW.openEditor(\'journal\', \'' + j.id + '\')" class="rounded-3xl bg-white dark:bg-[#222226] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden shadow-sm cursor-pointer transition active:scale-[0.99]">' +
+            '<img src="' + cover + '" onerror="this.src=\'https://placehold.co/800x400/FFF6EE/18181B?text=Journal\'" alt="' + (j.title || 'Journal') + '" class="w-full h-44 object-cover" />' +
+            '<div class="p-4 space-y-2">' +
+              '<div class="flex items-center justify-between text-[11px] font-bold">' +
+                '<span class="px-2.5 py-0.5 rounded-full ' + (j.status === 'Published' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amberBrand/25 text-amber-800 dark:text-amber-300') + '">' + (j.status || 'Draft') + '</span>' +
+                '<span class="text-zinc-400">' + words + ' kata • ' + readMin + ' mnt</span>' +
+              '</div>' +
+              '<h3 class="font-serif font-bold text-lg leading-snug">' + (j.title || 'Esai Tanpa Judul') + '</h3>' +
+              '<p class="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">' + (plain || 'Mulai menulis esai...') + '</p>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      function renderCalendarTab() {
+        var mt = $('calendar-month-title'); if (mt) mt.textContent = INDO_MONTHS[calendarMonth] + ' ' + calendarYear;
+        var sh = $('calendar-schedule-heading'); if (sh) sh.textContent = 'Semua Jadwal ' + INDO_MONTHS[calendarMonth];
+        var grid = $('calendar-grid');
+        if (grid) {
+          var firstDay = new Date(calendarYear, calendarMonth, 1);
+          var offset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+          var dim = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+          var html = '';
+          for (var i = 0; i < offset; i++) html += '<div></div>';
+          for (var d = 1; d <= dim; d++) {
+            var iso = calendarYear + '-' + String(calendarMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            var act = iso === selectedDateStr;
+            var dots = state.schedules.filter(function (s) { return s.date === iso; }).slice(0, 3);
+            html += '<button type="button" onclick="window.__MW.selectCalendarDate(\'' + iso + '\')" class="h-11 rounded-2xl flex flex-col items-center justify-center transition ' + (act ? 'bg-amberBrand text-[#18181B] font-extrabold shadow-sm' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06] font-semibold') + '">' +
+              '<span class="text-xs leading-none">' + d + '</span>' +
+              '<div class="flex items-center gap-0.5 mt-1">' + dots.map(function () { return '<span class="w-1.5 h-1.5 rounded-full" style="background-color:' + (act ? '#18181B' : '#FFB62E') + '"></span>'; }).join('') + '</div>' +
+            '</button>';
+          }
+          grid.innerHTML = html;
+        }
+
+        var tl = $('calendar-timeline'); if (!tl) return;
+        var prefix = calendarYear + '-' + String(calendarMonth + 1).padStart(2, '0') + '-';
+        var list = state.schedules.filter(function (s) { return (s.date || '').indexOf(prefix) === 0; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+        if (!list.length) { tl.innerHTML = '<div class="text-center py-8 text-xs text-zinc-400">Belum ada jadwal di bulan ini.</div>'; return; }
+        tl.innerHTML = list.map(function (s) {
+          var parts = s.date.split('-');
+          var mn = INDO_MONTHS_SHORT[parseInt(parts[1], 10) - 1] || 'Des';
+          var dn = parseInt(parts[2], 10) || 1;
+          var bg = s.bgColor || '#FCE7F3';
+          var txt = getContrastText(bg);
+          return '<div class="flex items-start gap-3">' +
+            '<div class="w-14 shrink-0 px-2 py-2 rounded-2xl bg-white dark:bg-zinc-800 border border-black/[0.06] dark:border-white/[0.08] text-center shadow-sm">' +
+              '<p class="text-[10px] font-bold text-zinc-400 uppercase leading-none">' + mn + '</p>' +
+              '<p class="text-base font-extrabold leading-tight mt-0.5">' + dn + '</p>' +
+            '</div>' +
+            '<div class="bubble-card flex-1 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2" style="--bubble-bg:' + bg + '; background-color:' + bg + '; color:' + txt + ';">' +
+              '<div class="min-w-0">' +
+                '<p class="text-[10px] font-extrabold tracking-wider uppercase opacity-65">' + (s.category || 'SHORTS') + '</p>' +
+                '<p class="text-sm font-bold mt-0.5 ' + (s.done ? 'line-through opacity-55' : '') + '">' + s.title + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" onclick="window.__MW.toggleScheduleDone(\'' + s.id + '\')" class="w-8 h-8 rounded-full bg-white/85 text-[#18181B] flex items-center justify-center shadow-sm">' + (s.done ? '❤️' : '✓') + '</button>' +
+                '<button type="button" onclick="window.__MW.deleteSchedule(\'' + s.id + '\')" class="w-7 h-7 rounded-full bg-black/10 text-xs font-bold">✕</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function openCardHoldModal(id) {
+        holdCardId = id;
+        var item = state.notes.find(function (x) { return x.id === id; });
+        if (!item) return;
+        var bg = item.customBgHex || '#FFF6EE';
+        var grid = $('hold-palette-grid');
+        if (grid) {
+          grid.innerHTML = state.customPalette.map(function (p) {
+            return '<button type="button" onclick="window.__MW.applyHoldCardColor(\'' + p.bg + '\')" class="h-10 rounded-xl border-2 transition ' + (bg.toLowerCase() === p.bg.toLowerCase() ? 'border-[#18181B] dark:border-white scale-105' : 'border-black/10') + '" style="background-color:' + p.bg + '" title="' + p.name + '"></button>';
+          }).join('');
+        }
+        var hp = $('hold-hex-picker'); if (hp) hp.value = bg;
+        var hi = $('hold-hex-input'); if (hi) hi.value = bg.toUpperCase();
+        var pb = $('hold-pin-btn'); if (pb) pb.textContent = item.pinned ? 'Lepas Pin' : 'Pin';
+        openModal('note-context-modal');
+      }
+
+      function createNewNote() {
+        var id = 'n_' + Date.now();
+        state.notes.unshift({
+          id: id, title: '', content: '', status: 'Ide', platform: 'YouTube', format: 'Shorts',
+          tags: [], pinned: false, locked: false, customBgHex: '#FFF6EE', customTextHex: '#18181B',
+          coverImage: '', updatedAt: Date.now()
+        });
+        saveState(); openEditor('note', id);
+      }
+
+      function createNewJournal() {
+        var id = 'j_' + Date.now();
+        state.journals.unshift({
+          id: id, title: '', content: '', status: 'Drafting', tags: ['esai'],
+          coverImage: '', locked: false, pinned: false, updatedAt: Date.now()
+        });
+        saveState(); openEditor('journal', id);
+      }
+
+      function getActiveEditorItem() {
+        if (!activeEditorId) return null;
+        var arr = activeEditorType === 'journal' ? state.journals : state.notes;
+        return arr.find(function (x) { return x.id === activeEditorId; }) || null;
+      }
+
+      function openEditor(type, id) {
+        activeEditorType = type; activeEditorId = id;
+        var item = getActiveEditorItem(); if (!item) return;
+        var ed = $('note-editor'); if (!ed) return;
+        var tInp = $('editor-title-input');
+        var cEl = $('editor-content');
+        var cWrap = $('editor-cover-wrap');
+        var cImg = $('editor-cover-img');
+        if (tInp) {
+          tInp.value = item.title || '';
+          tInp.readOnly = !!item.locked;
+          tInp.classList.toggle('font-serif', type === 'journal');
+        }
+        if (cEl) {
+          cEl.innerHTML = item.content || '';
+          cEl.setAttribute('contenteditable', item.locked ? 'false' : 'true');
+        }
+        if (cWrap && cImg) {
+          if (item.coverImage) { cImg.src = item.coverImage; cWrap.classList.remove('hidden'); }
+          else { cWrap.classList.add('hidden'); }
+        }
+        renderEditorTags();
+        updateEditorStatus();
+        ed.classList.remove('overlay-hidden');
+      }
+
+      function scheduleSave() {
+        var st = $('editor-save-status'); if (st) st.textContent = '● Menyimpan...';
+        clearTimeout(editorSaveTimer);
+        editorSaveTimer = setTimeout(saveEditorNow, 400);
+        updateEditorStatus();
+      }
+
+      function saveEditorNow() {
+        var item = getActiveEditorItem(); if (!item) return;
+        var t = $('editor-title-input'), c = $('editor-content');
+        if (t) item.title = t.value;
+        if (c) item.content = c.innerHTML;
+        item.updatedAt = Date.now();
+        saveState();
+        var st = $('editor-save-status'); if (st) st.textContent = '● Tersimpan';
+      }
+
+      function updateEditorStatus() {
+        var c = $('editor-content');
+        var wc = $('editor-word-count');
+        if (c && wc) wc.textContent = countWords(stripHtml(c.innerHTML)) + ' kata';
+        var item = getActiveEditorItem();
+        if (item) {
+          var lb = $('editor-lock-btn'); if (lb) lb.textContent = item.locked ? 'Kunci' : 'Buka';
+          var pb = $('editor-pin-btn'); if (pb) pb.textContent = item.pinned ? 'Tersemat' : 'Semat';
+        }
+      }
+
+      function renderEditorTags() {
+        var item = getActiveEditorItem(), row = $('editor-tags-row');
+        if (!item || !row) return;
+        row.innerHTML = (item.tags || []).map(function (t, i) {
+          return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amberBrand/25 text-[11px] font-bold">#' + t + ' <button type="button" onclick="window.__MW.removeEditorTag(' + i + ')" class="opacity-60">×</button></span>';
+        }).join('');
+      }
+
+      function updateStorageMeter() {
+        var raw = '';
+        try { raw = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) {}
+        var kb = Math.max(1, Math.round((raw.length * 2) / 1024));
+        var maxKb = 204800;
+        var lbl = $('storage-meter-label'); if (lbl) lbl.textContent = kb + ' KB / ' + maxKb + ' KB';
+        var bar = $('storage-meter-bar'); if (bar) bar.style.width = Math.min(100, Math.max(1, (kb / maxKb) * 100)) + '%';
+      }
+
+      function renderSnapshots() {
+        var box = $('snapshots-list'); if (!box) return;
+        if (!state.snapshots.length) { box.innerHTML = '<p class="text-[11px] text-zinc-400">Belum ada snapshot.</p>'; return; }
+        box.innerHTML = state.snapshots.map(function (s) {
+          return '<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#FBF9F4] dark:bg-zinc-800/70 text-[11px]">' +
+            '<span class="font-semibold">' + s.createdAt + '</span>' +
+            '<div class="flex gap-2">' +
+              '<button type="button" onclick="window.__MW.restoreSnapshot(\'' + s.id + '\')" class="text-amber-600 font-bold">Pulihkan</button>' +
+              '<button type="button" onclick="window.__MW.deleteSnapshot(\'' + s.id + '\')" class="text-rose-500 font-bold">Hapus</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // Selectionchange toolbar swap
+      document.addEventListener('selectionchange', function () {
+        var ed = $('note-editor');
+        if (!ed || ed.classList.contains('overlay-hidden')) return;
+        var sel = window.getSelection();
+        var has = sel && !sel.isCollapsed && sel.toString().trim().length > 0;
+        var defBar = $('editor-toolbar-default'), fmtBar = $('editor-toolbar-format');
+        if (!defBar || !fmtBar) return;
+        if (has) { defBar.classList.add('hidden'); fmtBar.classList.remove('hidden'); fmtBar.classList.add('flex'); }
+        else { fmtBar.classList.add('hidden'); fmtBar.classList.remove('flex'); defBar.classList.remove('hidden'); }
+      });
+
+      // Frosted bottom nav auto-hide on scroll
+      window.addEventListener('scroll', function () {
+        var nav = $('bottom-nav'); if (!nav) return;
+        nav.classList.add('nav-hidden');
+        clearTimeout(navScrollTimer);
+        navScrollTimer = setTimeout(function () { nav.classList.remove('nav-hidden'); }, 350);
+      }, { passive: true });
+
+      // Public API
+      window.__MW = {
+        switchTab: switchTab,
+        toggleTheme: toggleTheme,
+        toggleViewMode: toggleViewMode,
+        toggleHeaderTools: toggleHeaderTools,
+        toggleSearchBar: toggleSearchBar,
+        handleSearch: handleSearch,
+        clearSearch: clearSearch,
+        toggleFullscreen: toggleFullscreen,
+        closeModal: closeModal,
+        closeEditors: closeEditors,
+        selectHomeDate: function (iso) { selectedDateStr = iso; renderWeekStrip(); },
+        selectCalendarDate: function (iso) { selectedDateStr = iso; renderCalendarTab(); },
+        openStatsModal: function () {
+          $('input-stat-posts').value = state.stats.postsThisMonth;
+          $('input-stat-target').value = state.stats.targetPost;
+          $('input-stat-followers').value = state.stats.totalFollowers;
+          openModal('stats-modal');
+        },
+        saveStatsModal: function () {
+          state.stats.postsThisMonth = parseInt($('input-stat-posts').value, 10) || 0;
+          state.stats.targetPost = parseInt($('input-stat-target').value, 10) || 0;
+          state.stats.totalFollowers = $('input-stat-followers').value.trim() || '0';
+          saveState(); renderStatsChart(); closeModal('stats-modal'); showToast('Statistik diperbarui', 'success');
+        },
+        openCreateCardCustomize: openCreateCardCustomize,
+        selectCreateColor: function (bg) {
+          if (!createCustomizeTarget) return;
+          state.createCards[createCustomizeTarget].bg = bg;
+          saveState(); renderCreateCards(); showToast('Warna kartu diperbarui');
+        },
+        saveCreateCardCustomize: function () {
+          if (!createCustomizeTarget) return;
+          state.createCards[createCustomizeTarget].bgImage = ($('create-bg-url').value || '').trim();
+          saveState(); renderCreateCards();
+          var card = $('card-create-' + createCustomizeTarget);
+          if (card) card.classList.remove('show-palette');
+          closeModal('create-customize-modal');
+        },
+        toggleTodoBody: function () { todoBodyOpen = !todoBodyOpen; renderTodos(); },
+        handleAddTodo: function (e) {
+          e.preventDefault();
+          var inp = $('todo-input'); if (!inp || !inp.value.trim()) return;
+          state.todos.push({ id: 't_' + Date.now(), text: inp.value.trim(), done: false });
+          inp.value = ''; saveState(); renderTodos();
+        },
+        toggleTodo: function (id) {
+          var t = state.todos.find(function (x) { return x.id === id; });
+          if (t) t.done = !t.done;
+          saveState(); renderTodos();
+        },
+        deleteTodo: function (id) { state.todos = state.todos.filter(function (x) { return x.id !== id; }); saveState(); renderTodos(); },
+        clearCompletedTodos: function () {
+          state.todos = state.todos.filter(function (x) { return !x.done; });
+          saveState(); renderTodos(); showToast('Tugas selesai dibersihkan');
+        },
+        openFormatFilter: function (fmt) { activeFormatFilter = fmt; switchTab('notes'); },
+        toggleTagFilter: function () {
+          tagFilterOpen = !tagFilterOpen;
+          var chips = $('tag-filter-chips'), chev = $('tag-filter-chevron');
+          if (chips) { chips.classList.toggle('hidden', !tagFilterOpen); chips.classList.toggle('flex', tagFilterOpen); }
+          if (chev) chev.textContent = tagFilterOpen ? 'Tutup' : 'Buka';
+        },
+        setTagFilter: function (t) { activeTagFilter = t; renderHome(); renderNotesTab(); },
+        setPlatformFilter: function (p) { activePlatformFilter = p; renderNotesTab(); },
+        setFormatFilter: function (f) { activeFormatFilter = f; renderNotesTab(); },
+        switchNotesSubtab: function (sub) {
+          notesSubtab = sub;
+          var ba = $('subtab-all-notes'), bk = $('subtab-kanban');
+          var ca = $('notes-all-container'), ck = $('notes-kanban-container');
+          if (sub === 'all') {
+            ba.classList.add('bg-white', 'dark:bg-zinc-900', 'shadow-sm'); bk.classList.remove('bg-white', 'dark:bg-zinc-900', 'shadow-sm');
+            ca.classList.remove('hidden'); ck.classList.add('hidden');
+          } else {
+            bk.classList.add('bg-white', 'dark:bg-zinc-900', 'shadow-sm'); ba.classList.remove('bg-white', 'dark:bg-zinc-900', 'shadow-sm');
+            ck.classList.remove('hidden'); ca.classList.add('hidden');
+          }
+          renderNotesTab();
+        },
+        applyHoldCardColor: function (hex) {
+          var item = state.notes.find(function (x) { return x.id === holdCardId; });
+          if (!item) return;
+          item.customBgHex = hex; item.customTextHex = getContrastText(hex);
+          saveState(); renderHome(); renderNotesTab(); closeModal('note-context-modal');
+          showToast('Warna catatan diperbarui');
+        },
+        applyHoldCustomHex: function () {
+          var hex = ($('hold-hex-input').value || '').trim();
+          if (hex.charAt(0) !== '#') hex = '#' + hex;
+          if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) { showToast('Format HEX tidak valid', 'error'); return; }
+          window.__MW.applyHoldCardColor(hex.toUpperCase());
+        },
+        toggleHoldCardPin: function () {
+          var item = state.notes.find(function (x) { return x.id === holdCardId; });
+          if (!item) return;
+          item.pinned = !item.pinned;
+          saveState(); renderHome(); renderNotesTab(); closeModal('note-context-modal');
+          showToast(item.pinned ? 'Catatan disematkan' : 'Pin dilepas');
+        },
+        deleteHoldCard: function () {
+          state.notes = state.notes.filter(function (x) { return x.id !== holdCardId; });
+          saveState(); renderHome(); renderNotesTab(); renderFormatCards(); closeModal('note-context-modal');
+          showToast('Catatan dihapus');
+        },
+        createNewNote: createNewNote,
+        createNewJournal: createNewJournal,
+        openEditor: openEditor,
+        scheduleSave: scheduleSave,
+        execCmd: function (cmd, val) { try { document.execCommand(cmd, false, val || null); scheduleSave(); } catch (e) {} },
+        cycleList: function () { listCycleIndex = (listCycleIndex + 1) % 2; window.__MW.execCmd(listCycleIndex === 0 ? 'insertUnorderedList' : 'insertOrderedList'); },
+        insertQuote: function () { window.__MW.execCmd('formatBlock', 'BLOCKQUOTE'); },
+        formatHeading: function (tag) { window.__MW.execCmd('formatBlock', tag); },
+        insertLink: function () { var u = prompt('Masukkan URL link:'); if (u && u.trim()) window.__MW.execCmd('createLink', u.trim()); },
+        insertImage: function () { var u = prompt('Masukkan URL gambar:'); if (u && u.trim()) window.__MW.execCmd('insertImage', u.trim()); },
+        triggerEditorCover: function () { var f = $('input-cover-file'); if (f) f.click(); },
+        handleCoverFile: function (e) {
+          var file = e.target.files && e.target.files[0]; if (!file) return;
+          var r = new FileReader();
+          r.onload = function (ev) {
+            var item = getActiveEditorItem(); if (!item) return;
+            item.coverImage = ev.target.result;
+            $('editor-cover-img').src = item.coverImage;
+            $('editor-cover-wrap').classList.remove('hidden');
+            saveState();
+          };
+          r.readAsDataURL(file);
+        },
+        removeEditorCover: function () {
+          var item = getActiveEditorItem(); if (!item) return;
+          item.coverImage = ''; $('editor-cover-wrap').classList.add('hidden'); saveState();
+        },
+        addEditorTag: function () {
+          var item = getActiveEditorItem(); if (!item) return;
+          var t = prompt('Tambah tag:'); if (!t || !t.trim()) return;
+          if (!Array.isArray(item.tags)) item.tags = [];
+          item.tags.push(t.trim().replace(/^#/, ''));
+          saveState(); renderEditorTags();
+        },
+        removeEditorTag: function (i) {
+          var item = getActiveEditorItem(); if (!item || !Array.isArray(item.tags)) return;
+          item.tags.splice(i, 1); saveState(); renderEditorTags();
+        },
+        toggleEditorLock: function () {
+          var item = getActiveEditorItem(); if (!item) return;
+          item.locked = !item.locked;
+          $('editor-content').setAttribute('contenteditable', item.locked ? 'false' : 'true');
+          $('editor-title-input').readOnly = item.locked;
+          saveState(); updateEditorStatus();
+        },
+        toggleEditorPin: function () {
+          var item = getActiveEditorItem(); if (!item) return;
+          item.pinned = !item.pinned; saveState(); updateEditorStatus();
+        },
+        openEditorMetaModal: function () {
+          var item = getActiveEditorItem(); if (!item) return;
+          $('meta-status').value = item.status || 'Ide';
+          $('meta-platform').value = item.platform || 'YouTube';
+          $('meta-format').value = item.format || 'Shorts';
+          var bg = item.customBgHex || '#FFF6EE';
+          $('editor-hex-picker').value = bg;
+          $('editor-hex-input').value = bg.toUpperCase();
+          $('editor-palette-grid').innerHTML = state.customPalette.map(function (p) {
+            return '<button type="button" onclick="window.__MW.setEditorColor(\'' + p.bg + '\')" class="h-9 rounded-xl border-2 ' + (bg.toLowerCase() === p.bg.toLowerCase() ? 'border-[#18181B]' : 'border-black/10') + '" style="background-color:' + p.bg + '"></button>';
+          }).join('');
+          openModal('editor-meta-modal');
+        },
+        setEditorColor: function (bg) {
+          var item = getActiveEditorItem(); if (!item) return;
+          item.customBgHex = bg; item.customTextHex = getContrastText(bg);
+          saveState(); window.__MW.openEditorMetaModal();
+        },
+        applyEditorCustomHex: function () {
+          var h = ($('editor-hex-input').value || '').trim();
+          if (h.charAt(0) !== '#') h = '#' + h;
+          if (!/^#[0-9A-Fa-f]{6}$/.test(h)) { showToast('Format HEX tidak valid', 'error'); return; }
+          window.__MW.setEditorColor(h.toUpperCase());
+        },
+        saveEditorMeta: function () {
+          var item = getActiveEditorItem(); if (!item) return;
+          item.status = $('meta-status').value;
+          item.platform = $('meta-platform').value;
+          item.format = $('meta-format').value;
+          saveState(); closeModal('editor-meta-modal'); showToast('Metadata disimpan');
+        },
+        deleteCurrentEditorItem: function () {
+          if (activeEditorType === 'journal') state.journals = state.journals.filter(function (x) { return x.id !== activeEditorId; });
+          else state.notes = state.notes.filter(function (x) { return x.id !== activeEditorId; });
+          saveState(); closeModal('editor-meta-modal'); closeEditors(); showToast('Dihapus');
+        },
+        changeCalendarMonth: function (d) {
+          calendarMonth += d;
+          if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+          if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+          renderCalendarTab();
+        },
+        openScheduleModal: function () {
+          $('sched-title').value = '';
+          $('sched-date').value = selectedDateStr;
+          var colors = ['#FCE7F3', '#E0F2FE', '#FEF3C7', '#C6C2F2', '#D6DC82'];
+          $('sched-color-row').innerHTML = colors.map(function (c) {
+            return '<button type="button" onclick="window.__MW.pickSchedColor(\'' + c + '\')" class="w-7 h-7 rounded-full border-2 ' + (selectedSchedColor === c ? 'border-[#18181B]' : 'border-black/10') + '" style="background-color:' + c + '"></button>';
+          }).join('');
+          openModal('schedule-modal');
+        },
+        pickSchedColor: function (c) { selectedSchedColor = c; window.__MW.openScheduleModal(); },
+        saveSchedule: function () {
+          var title = ($('sched-title').value || '').trim();
+          if (!title) { showToast('Judul jadwal wajib diisi', 'error'); return; }
+          state.schedules.push({ id: 's_' + Date.now(), title: title, date: $('sched-date').value || selectedDateStr, category: $('sched-category').value, bgColor: selectedSchedColor, done: false });
+          saveState(); closeModal('schedule-modal'); renderCalendarTab(); renderWeekStrip(); showToast('Jadwal ditambahkan', 'success');
+        },
+        toggleScheduleDone: function (id) {
+          var s = state.schedules.find(function (x) { return x.id === id; });
+          if (s) s.done = !s.done;
+          saveState(); renderCalendarTab();
+        },
+        deleteSchedule: function (id) {
+          state.schedules = state.schedules.filter(function (x) { return x.id !== id; });
+          saveState(); renderCalendarTab(); renderWeekStrip();
+        },
+        openBackupModal: function () {
+          updateStorageMeter(); renderSnapshots();
+          $('gist-token-input').value = state.gist.token || '';
+          $('gist-id-input').value = state.gist.id || '';
+          openModal('backup-modal');
+        },
+        switchBackupTab: function (tab) {
+          var pd = $('backup-panel-data'), pp = $('backup-panel-pwa');
+          var bd = $('backup-tab-data'), bp = $('backup-tab-pwa');
+          if (tab === 'data') { pd.classList.remove('hidden'); pp.classList.add('hidden'); bd.classList.add('bg-white', 'dark:bg-zinc-900', 'shadow-sm'); bp.classList.remove('bg-white', 'dark:bg-zinc-900', 'shadow-sm'); }
+          else { pp.classList.remove('hidden'); pd.classList.add('hidden'); bp.classList.add('bg-white', 'dark:bg-zinc-900', 'shadow-sm'); bd.classList.remove('bg-white', 'dark:bg-zinc-900', 'shadow-sm'); }
+        },
+        exportJSON: function () {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a'); a.href = url; a.download = 'my_workspace_backup_v' + APP_VERSION + '.json'; a.click();
+          URL.revokeObjectURL(url); showToast('Export JSON berhasil', 'success');
+        },
+        handleImportJSON: function (e) {
+          var file = e.target.files && e.target.files[0]; if (!file) return;
+          var r = new FileReader();
+          r.onload = function (ev) {
+            try {
+              state = Object.assign({}, getDefaultState(), JSON.parse(ev.target.result));
+              saveState(); applyTheme(); renderHome(); renderNotesTab(); renderJournalTab(); renderCalendarTab(); updateStorageMeter();
+              showToast('Import JSON berhasil', 'success');
+            } catch (err) { showToast('File JSON tidak valid', 'error'); }
+          };
+          r.readAsText(file);
+        },
+        createSnapshot: function () {
+          var copy = JSON.parse(JSON.stringify(state)); delete copy.snapshots;
+          state.snapshots.unshift({ id: 'snap_' + Date.now(), createdAt: new Date().toLocaleString('id-ID'), data: copy });
+          if (state.snapshots.length > 5) state.snapshots.pop();
+          saveState(); renderSnapshots(); updateStorageMeter(); showToast('Snapshot tersimpan', 'success');
+        },
+        restoreSnapshot: function (id) {
+          var snap = state.snapshots.find(function (s) { return s.id === id; }); if (!snap) return;
+          var snaps = state.snapshots;
+          state = Object.assign({}, getDefaultState(), snap.data, { snapshots: snaps });
+          saveState(); applyTheme(); renderHome(); renderNotesTab(); renderJournalTab(); renderCalendarTab(); showToast('Snapshot dipulihkan', 'success');
+        },
+        deleteSnapshot: function (id) { state.snapshots = state.snapshots.filter(function (s) { return s.id !== id; }); saveState(); renderSnapshots(); },
+        pushToGist: async function () {
+          var token = ($('gist-token-input').value || '').trim();
+          var gistId = ($('gist-id-input').value || '').trim();
+          if (!token) { showToast('Masukkan Personal Access Token', 'error'); return; }
+          state.gist.token = token;
+          try {
+            var payload = {
+              description: 'My Workspace Creator Studio Sync (Schema v5)',
+              public: false,
+              files: { 'popwave_studio_data.json': { content: JSON.stringify(state, null, 2) } }
+            };
+            var url = gistId ? 'https://api.github.com/gists/' + gistId : 'https://api.github.com/gists';
+            var res = await fetch(url, {
+              method: gistId ? 'PATCH' : 'POST',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('Gagal Push ke Gist');
+            var data = await res.json();
+            state.gist.id = data.id;
+            $('gist-id-input').value = data.id;
+            saveState();
+            showToast('Berhasil Push ke Gist!', 'success');
+          } catch (e) {
+            showToast(e.message || 'Gagal Push ke Gist', 'error');
+          }
+        },
+        pullFromGist: async function () {
+          var token = ($('gist-token-input').value || '').trim();
+          var gistId = ($('gist-id-input').value || '').trim();
+          if (!gistId) { showToast('Masukkan Gist ID', 'error'); return; }
+          try {
+            var headers = token ? { Authorization: 'Bearer ' + token } : {};
+            var res = await fetch('https://api.github.com/gists/' + gistId, { headers: headers });
+            if (!res.ok) throw new Error('Gist tidak ditemukan');
+            var data = await res.json();
+            var f = data.files && data.files['popwave_studio_data.json'];
+            if (!f || !f.content) throw new Error('File tidak ada di Gist');
+            state = Object.assign({}, getDefaultState(), JSON.parse(f.content));
+            state.gist = { token: token, id: gistId };
+            saveState(); applyTheme(); renderHome(); renderNotesTab(); renderJournalTab(); renderCalendarTab();
+            showToast('Berhasil Ambil dari Gist!', 'success');
+          } catch (e) {
+            showToast(e.message || 'Gagal Ambil dari Gist', 'error');
+          }
+        },
+        downloadPwaFile: function (type) {
+          var name = 'README.md', content = '# My Workspace — Creator Studio v' + APP_VERSION + '\nLetakkan semua file PWA satu folder dengan file HTML.';
+          if (type === 'manifest') {
+            name = 'manifest.json';
+            content = JSON.stringify({
+              name: 'My Workspace — Creator Studio', short_name: 'My Workspace',
+              start_url: './my_workspace_creator_studio.html', display: 'standalone',
+              background_color: '#FBF9F4', theme_color: '#FFB62E',
+              icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+            }, null, 2);
+          } else if (type === 'sw') {
+            name = 'sw.js';
+            content = 'self.addEventListener("install", function(e){ self.skipWaiting(); });\nself.addEventListener("fetch", function(e){});';
+          }
+          var blob = new Blob([content], { type: 'text/plain' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+        },
+        downloadPwaIcon: function (size) {
+          var cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#18181B'; ctx.fillRect(0, 0, size, size);
+          ctx.fillStyle = '#FFB62E'; ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.28, 0, Math.PI * 2); ctx.fill();
+          cv.toBlob(function (blob) {
+            if (!blob) return;
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a'); a.href = url; a.download = 'icon-' + size + '.png'; a.click(); URL.revokeObjectURL(url);
+          }, 'image/png');
+        }
+      };
+
+      function boot() {
+        try {
+          loadState();
+          applyTheme();
+          initCreateCardListeners();
+          switchTab('home');
+        } catch (err) {
+          console.error('Boot error:', err);
+          showToast('Gagal memuat aplikasi', 'error');
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
+    })();
+  </script>
+</body>
+</html>
